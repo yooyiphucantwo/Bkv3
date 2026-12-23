@@ -1,0 +1,35 @@
+{
+  "gameTitle": "Sinh nhật Vy",
+  "targetFps": 30,
+  "clock": {
+    "startYear": 2027,
+    "startMonth": 1,
+    "startDay": 24,
+    "startHour": 23,
+    "startMinute": 0,
+    "gameSecondsPerRealSecond": 2.5,
+    "skipMinutes": 10
+  },
+  "physics": {
+    "gravity": -18,
+    "jumpSpeed": 7.2,
+    "walkSpeed": 3.8,
+    "runSpeed": 6.2,
+    "playerRadius": 0.32,
+    "playerHeight": 1.7,
+    "eyeHeight": 1.62,
+    "spawn": [0, 0, 3.5]
+  },
+  "room": {
+    "size": 14,
+    "wallHeight": 3.2,
+    "targetDistance": 4.5
+  },
+  "settingsDefaults": {
+    "graphics": "medium",
+    "sensitivity": 1,
+    "volume": 0.8,
+    "chatEnabled": true,
+    "showFps": false
+  }
+}
