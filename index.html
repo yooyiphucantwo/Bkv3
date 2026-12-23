@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0d1424">
+  <meta name="description" content="Sinh nhật Vy — game 3D anime dành tặng Khánh Vy.">
+  <title>Sinh nhật Vy</title>
+  <link rel="stylesheet" href="./css/game.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script>
+    (() => {
+      const showBootError = (message, details = '') => {
+        const box = document.getElementById('error-box');
+        const text = document.getElementById('error-message');
+        const detail = document.getElementById('error-details');
+        if (!box || !text || !detail) return;
+        text.textContent = message || 'Không thể khởi động trò chơi.';
+        detail.textContent = details;
+        box.hidden = false;
+      };
+      window.addEventListener('error', (event) => {
+        showBootError('Có lỗi khi tải hoặc chạy trò chơi.', event.message || event.filename || 'Không có chi tiết từ trình duyệt.');
+      });
+      window.addEventListener('unhandledrejection', (event) => {
+        const reason = event.reason;
+        showBootError('Một tác vụ của trò chơi bị lỗi.', reason?.stack || reason?.message || String(reason));
+      });
+    })();
+  </script>
+</head>
+<body>
+  <div id="game-root">
+    <div id="render-layer" aria-label="Thế giới trò chơi"></div>
+
+    <div id="rotate-overlay" role="dialog" aria-live="polite">
+      <div class="rotate-card">
+        <div class="rotate-icon" aria-hidden="true">↻</div>
+        <h1>Hãy xoay điện thoại</h1>
+        <p>Trò chơi được thiết kế để chơi ở chế độ màn hình ngang.</p>
+      </div>
+    </div>
+
+    <section id="main-menu" class="screen-layer">
+      <div class="menu-card">
+        <p class="eyebrow">MỘT ĐÊM ĐẶC BIỆT</p>
+        <h1>Sinh nhật Vy</h1>
+        <p class="menu-copy">Một căn nhà nhỏ, một bầu trời đầy sao và một bất ngờ đang chờ Bà.</p>
+        <button id="start-button" class="primary-button" type="button">Bắt đầu chơi</button>
+        <button id="open-settings-button" class="secondary-button" type="button">Cài đặt</button>
+        <p class="menu-footnote">BUILD 3/8 · NHÂN VẬT & HOẠT ẢNH</p>
+      </div>
+    </section>
+
+    <section id="settings-panel" class="modal-layer" hidden>
+      <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">TÙY CHỈNH</p>
+            <h2 id="settings-title">Cài đặt</h2>
+          </div>
+          <button id="close-settings-button" class="icon-button" type="button" aria-label="Đóng cài đặt">×</button>
+        </div>
+
+        <label class="setting-row" for="graphics-select">
+          <span>Chất lượng đồ họa</span>
+          <select id="graphics-select">
+            <option value="low">Thấp</option>
+            <option value="medium">Trung bình</option>
+            <option value="high">Cao</option>
+          </select>
+        </label>
+
+        <label class="setting-row setting-range" for="sensitivity-slider">
+          <span>Độ nhạy xoay <output id="sensitivity-value">1.0×</output></span>
+          <input id="sensitivity-slider" type="range" min="0.4" max="2.5" step="0.1" value="1">
+        </label>
+
+        <label class="setting-row setting-range" for="volume-slider">
+          <span>Âm lượng <output id="volume-value">80%</output></span>
+          <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.8">
+        </label>
+
+        <label class="setting-row setting-toggle" for="chat-toggle">
+          <span>Khung trò chuyện</span>
+          <input id="chat-toggle" type="checkbox" checked>
+        </label>
+
+        <label class="setting-row setting-toggle" for="fps-toggle">
+          <span>Hiển thị FPS</span>
+          <input id="fps-toggle" type="checkbox">
+        </label>
+
+        <p class="settings-note">Cài đặt được lưu trên trình duyệt của thiết bị này.</p>
+      </div>
+    </section>
+
+    <section id="hud" aria-label="Điều khiển trò chơi" hidden>
+      <div class="top-bar">
+        <div class="clock-card">
+          <span class="clock-label">THỜI GIAN TRONG GAME</span>
+          <strong id="game-clock">24/01/2027 · 23:00</strong>
+        </div>
+        <div class="top-actions">
+          <span id="fps-counter" class="fps-counter" hidden>FPS: --</span>
+          <button id="skip-time-button" class="hud-button" type="button">+10 phút</button>
+          <button id="menu-button" class="hud-button" type="button">Menu</button>
+        </div>
+      </div>
+
+      <div id="crosshair" aria-hidden="true"><span></span></div>
+      <div id="target-label" aria-live="polite"></div>
+      <button id="interaction-button" class="interaction-button" type="button" hidden>Tương tác</button>
+
+      <div id="look-surface" aria-label="Kéo để xoay góc nhìn"></div>
+
+      <div id="joystick-base" class="joystick-base" aria-label="Cần điều khiển di chuyển">
+        <div class="joystick-ring"></div>
+        <div id="joystick-knob" class="joystick-knob"></div>
+        <span class="joystick-caption">DI CHUYỂN</span>
+      </div>
+
+      <div class="right-controls" aria-label="Nút hành động">
+        <button id="run-button" class="control-button run-button" type="button">Chạy</button>
+        <button id="jump-button" class="control-button jump-button" type="button">Nhảy</button>
+        <button id="punch-button" class="control-button punch-button" type="button">Động tác vui</button>
+      </div>
+
+      <div id="chat-indicator" class="chat-indicator" hidden>Khung trò chuyện: bật</div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <aside id="error-box" class="error-box" role="alert" aria-live="assertive" hidden>
+      <div class="error-heading">
+        <strong>Đã xảy ra lỗi</strong>
+        <button id="error-dismiss" type="button" aria-label="Đóng thông báo lỗi">×</button>
+      </div>
+      <p id="error-message">Không thể khởi động trò chơi.</p>
+      <details>
+        <summary>Chi tiết kỹ thuật</summary>
+        <pre id="error-details"></pre>
+      </details>
+      <button id="reload-button" class="error-reload" type="button">Tải lại trò chơi</button>
+    </aside>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
